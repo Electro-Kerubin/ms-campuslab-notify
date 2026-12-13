@@ -74,6 +74,14 @@
             <version>5.5.13.3</version>
         </dependency>
 
+        <!-- Solo pruebas: lee el QR generado para comprobar que es legible -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>javase</artifactId>
+            <version>3.5.3</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Spring Cloud OpenFeign para llamadas entre microservicios -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
