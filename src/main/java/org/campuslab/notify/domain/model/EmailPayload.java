@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Comando de email. Hoy lo publica ms-campuslab-bookings con bookingId, to, status y
- * motivo; subject y body son opcionales (si no vienen, el asunto sale del motivo).
+ * motivo (más los datos de la reserva); subject y body son opcionales (si no vienen, el asunto sale del motivo).
  */
 @Data
 @Builder
@@ -27,4 +27,10 @@ public class EmailPayload {
     private String motivo;
     private String subject;
     private String body;
+    // Datos de la reserva para el cuerpo del correo (pueden venir nulos)
+    private String studentName;
+    private String resourceName;
+    private String startTime;
+    private String endTime;
+    private String purpose;
 }
