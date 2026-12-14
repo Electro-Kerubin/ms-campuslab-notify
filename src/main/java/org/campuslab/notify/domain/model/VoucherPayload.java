@@ -27,6 +27,10 @@ public class VoucherPayload {
 
     private String studentEmail;
     private String resourceName;
+    private String studentName;
+    private String startTime;
+    private String endTime;
+    private String purpose;
 
     @NotBlank(message = "actionType (tipo) es obligatorio")
     @JsonAlias("tipo")
