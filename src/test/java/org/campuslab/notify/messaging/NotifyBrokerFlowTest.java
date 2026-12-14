@@ -95,6 +95,8 @@ class NotifyBrokerFlowTest {
         // el monitor de DLQ solo corre cuando el test llama a poll(): sin ejecuciones programadas de por medio
         registry.add("campuslab.notify.dlq-monitor.initial-delay-ms", () -> 3_600_000);
         registry.add("campuslab.notify.dlq-monitor.interval-ms", () -> 3_600_000);
+        // los eventId de estas pruebas son fijos: cada corrida usa su propio registro de procesados
+        registry.add("campuslab.notify.idempotency-file", () -> "target/eventos-procesados-" + SUFFIX + ".log");
         registry.add("campuslab.notify.retry.initial-interval", () -> 100);
         registry.add("campuslab.notify.retry.max-interval", () -> 200);
     }
