@@ -69,11 +69,19 @@ public class EmailNotificationService {
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
     }
 
+    /** Archivo que acompaña a un correo (p. ej. el PDF del vale de retiro). */
+    public record Attachment(String fileName, String contentType, byte[] content) {
+    }
+
     public void send(EmailPayload payload) {
+        send(payload, null);
+    }
+
+    public void send(EmailPayload payload, Attachment attachment) {
         // bookings no manda asunto: se usa el motivo del cambio de estado
         String subject = payload.getSubject() != null ? payload.getSubject() : payload.getMotivo();
         log.info("Procesando email para {}, asunto: {}", payload.getTo(), subject);
-        MimeMessage message = compose(payload, subject);
+        MimeMessage message = compose(payload, subject, attachment);
         if (canSendTo(payload.getTo())) {
             // Si el servidor falla, la excepción llega al consumidor, que reintenta y deja el mensaje en la DLQ
             mailSender.send(message);
@@ -87,7 +95,7 @@ public class EmailNotificationService {
         return !host.isEmpty() && (allowedTo.contains("*") || allowedTo.contains(to.trim().toLowerCase()));
     }
 
-    private MimeMessage compose(EmailPayload payload, String subject) {
+    private MimeMessage compose(EmailPayload payload, String subject, Attachment attachment) {
         boolean withQr = payload.getBookingId() != null && STATUSES_WITH_QR.contains(String.valueOf(payload.getStatus()));
         String title = subject != null ? subject : "Aviso de CampusLab";
         try {
@@ -103,6 +111,10 @@ public class EmailNotificationService {
                 helper.addInline("qr", png, "image/png");
                 // También adjunto: algunos clientes no muestran las imágenes incrustadas
                 helper.addAttachment("reserva-" + payload.getBookingId() + "-qr.png", png, "image/png");
+            }
+            if (attachment != null) {
+                helper.addAttachment(attachment.fileName(), new ByteArrayResource(attachment.content()),
+                        attachment.contentType());
             }
             return message;
         } catch (MessagingException ex) {
@@ -164,7 +176,8 @@ public class EmailNotificationService {
     }
 
     private void savePreview(EmailPayload payload, MimeMessage message) {
-        String name = "reserva-" + payload.getBookingId() + "-" + payload.getStatus() + ".eml";
+        String name = (payload.getBookingId() == null ? "aviso" : "reserva-" + payload.getBookingId())
+                + "-" + payload.getStatus() + ".eml";
         try {
             Files.createDirectories(previewDir);
             Path file = previewDir.resolve(name.replaceAll("[^A-Za-z0-9._-]", "_"));

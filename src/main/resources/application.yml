@@ -77,6 +77,12 @@ campuslab:
     queue-type: ${RABBITMQ_QUEUE_TYPE:classic}
 
   notify:
+    # eventId ya procesados: se guardan para no repetir un correo después de un reinicio
+    idempotency-file: ${NOTIFY_IDEMPOTENCY_FILE:target/eventos-procesados.log}
+    # Aviso por correo cuando las colas de error acumulan mensajes (el destinatario debe estar en MAIL_ALLOWED_TO)
+    alert:
+      to: ${NOTIFY_ALERT_TO:${MAIL_ALERT_TO:}}
+      threshold: ${NOTIFY_ALERT_THRESHOLD:1}
     mail:
       from: ${MAIL_FROM:${MAIL_USERNAME:}}
       # Destinatarios a los que se permite enviar, separados por coma; "*" = todos. Vacío = a nadie.
